@@ -3,14 +3,13 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   devIndicators: false,
 
-  // Keep preview deployments (staging.driving-kiev.com.ua, feature branches) out of search engines.
-  // Vercel sets VERCEL_ENV: 'production' for master, 'preview' for other branches; unset locally.
+  // Only the real domain may be indexed. Everything else (*.vercel.app, staging.driving-kiev.com.ua,
+  // feature-branch previews) gets noindex. Indexing turns on by itself once the domain points to Vercel.
   async headers() {
-    if (process.env.VERCEL_ENV !== 'preview') return []
-
     return [
       {
         source: '/:path*',
+        missing: [{ type: 'host', value: '(www\\.)?driving-kiev\\.com\\.ua' }],
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
     ]
