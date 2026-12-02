@@ -1,7 +1,7 @@
-'use client'
-
 import { ReactNode } from 'react'
-import { motion, MotionProps } from 'framer-motion'
+import { MotionProps } from 'framer-motion'
+
+import { Reveal } from '../Reveal'
 
 interface ParagraphProps extends MotionProps {
   children: ReactNode
@@ -9,14 +9,8 @@ interface ParagraphProps extends MotionProps {
 
 export function Paragraph({ children, ...props }: ParagraphProps) {
   return (
-    <motion.p
-      initial={{ opacity: 0, y: 25 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: 0.1 }}
-      {...props}
-    >
+    <Reveal as="p" delay={0.1} {...props}>
       {children}
-    </motion.p>
+    </Reveal>
   )
 }

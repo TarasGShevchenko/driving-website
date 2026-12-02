@@ -1,6 +1,5 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { individuals } from '@/data'
 import { CardIndividually } from '@/components'
 

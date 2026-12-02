@@ -9,6 +9,7 @@ import { Menu, Phone, X } from 'lucide-react'
 
 import { routes } from '@/constants'
 import { useModal } from '@/context'
+import { Button, Reveal } from '@/components/common'
 
 export function Header() {
   const pathname = usePathname()
@@ -108,13 +109,9 @@ export function Header() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={openModal}
-              className="transition-bg ml-5 rounded-full border-2 border-[#ffca3e] bg-[#ffca3e] px-5 py-2 text-[13px] font-bold text-[#1b1b1b] shadow-md hover:bg-transparent hover:text-[#ffca3e]"
-            >
+            <Button onClick={openModal} variant="filled" className="ml-5">
               Замовити дзвінок
-            </button>
+            </Button>
           </div>
 
           {/* MOBILE HEADER */}
@@ -186,12 +183,7 @@ export function Header() {
 
             <div className="flex flex-col items-center gap-8">
               {Object.entries(routes).map(([key, value], index) => (
-                <motion.div
-                  key={key}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.08 }}
-                >
+                <Reveal key={key} onMount delay={index * 0.08}>
                   <Link
                     href={value.href}
                     onClick={() => setIsOpen(false)}
@@ -201,30 +193,29 @@ export function Header() {
                   >
                     {value.label}
                   </Link>
-                </motion.div>
+                </Reveal>
               ))}
 
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Object.values(routes).length * 0.08 }}
+              <Reveal
+                onMount
+                delay={Object.values(routes).length * 0.08}
                 className="mt-6 flex flex-col items-center gap-4"
               >
                 <a href="tel:+380504408800" className="text-lg font-bold text-[#ffca3e]">
                   +380 50 440 88 00
                 </a>
 
-                <button
-                  type="button"
+                <Button
                   onClick={() => {
                     setIsOpen(false)
                     openModal()
                   }}
-                  className="rounded-full bg-[#ffca3e] px-6 py-3 text-base font-bold text-[#1b1b1b]"
+                  variant="filled"
+                  size="md"
                 >
                   Замовити дзвінок
-                </button>
-              </motion.div>
+                </Button>
+              </Reveal>
             </div>
           </motion.div>
         )}
