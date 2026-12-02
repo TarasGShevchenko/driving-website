@@ -35,5 +35,4 @@ export type SendFormType = {
 export type SendFormErrorsType = {
   name: string
   phone: string
-  system: string
 }

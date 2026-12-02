@@ -1,87 +1,20 @@
 'use client'
 
-import { useState, SubmitEvent, ChangeEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 
 import { useModal } from '@/context/ModalContext'
-import {
-  DEFAULT_FORM_DATA,
-  DEFAULT_FORM_ERRORS, delayedClearError,
-  delayedClearForm,
-  formatPhoneNumber,
-  sendLeadToTelegram,
-  validateForm,
-} from '@/utils'
-import { SendFormErrorsType, SendFormType } from '@/types'
+import { useLeadForm } from '@/utils/useLeadForm'
+import { FieldError } from '@/components/common'
 
 export function Modal() {
   const { isOpen, closeModal } = useModal()
 
-  const [statusMessage, setStatusMessage] = useState<string | null>(null)
-  const [isError, setIsError] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const [formData, setFormData] = useState<SendFormType>(DEFAULT_FORM_DATA)
-  const [errors, setErrors] = useState<SendFormErrorsType>(DEFAULT_FORM_ERRORS)
-
-  const handlePhoneChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatPhoneNumber(e.target.value)
-    setFormData((prev) => ({ ...prev, phone: formatted }))
-
-    if (errors.phone) {
-      setErrors((prev) => ({ ...prev, phone: '' }))
-    }
-  }
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-
-    if (errors[name as keyof typeof errors]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }))
-    }
-  }
-
-  const sendForm = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setStatusMessage(null)
-
-    const validation = validateForm(formData.name, formData.phone)
-    if (!validation.valid) {
-      setIsError(true)
-      setErrors(validation.errors)
-      if (validation.errors.system) {
-        setStatusMessage(validation.errors.system)
-      }
-      return
-    }
-
-    setErrors(DEFAULT_FORM_ERRORS)
-    setIsLoading(true)
-
-    try {
-      await sendLeadToTelegram(formData)
-
-      setIsError(false)
-      setStatusMessage('Ваш запит відправлено успішно!')
-
-      setTimeout(() => handleClose(), 1500)
-    } catch (err: unknown) {
-      setIsError(true)
-      setStatusMessage(err instanceof Error ? err.message : 'Помилка! Спробуйте пізніше.')
-    } finally {
-      setIsLoading(false)
-      delayedClearError(setIsError, setStatusMessage)
-      delayedClearForm(setFormData)
-    }
-  }
+  const { formData, errors, sendError, isSubmitting, handleChange, handleSubmit, reset } =
+    useLeadForm(closeModal)
 
   const handleClose = () => {
-    setIsLoading(false)
-    setIsError(false)
-    setFormData(DEFAULT_FORM_DATA)
-    setErrors(DEFAULT_FORM_ERRORS)
-    setStatusMessage(null)
+    reset()
     closeModal()
   }
 
@@ -119,7 +52,7 @@ export function Modal() {
               Заповнюй форму та наш менеджер зателефонує тобі в найкоротший час
             </p>
 
-            <form onSubmit={sendForm} className="flex flex-col space-y-4">
+            <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
               <div className="flex flex-col">
                 <label className="mb-1 text-xs font-semibold text-zinc-500 uppercase">
                   Ваше ім&apos;я
@@ -136,7 +69,7 @@ export function Modal() {
                       : 'border-zinc-300 focus:border-[#ffca3e] focus:ring-[#ffca3e]/20'
                   }`}
                 />
-                {errors.name && <span className="mx-4 mt-1 text-xs text-red-500">{errors.name}</span>}
+                <FieldError message={errors.name} className="mx-4 text-red-500" />
               </div>
 
               <div className="flex flex-col">
@@ -147,7 +80,7 @@ export function Modal() {
                   type="tel"
                   name="phone"
                   value={formData.phone}
-                  onChange={handlePhoneChange}
+                  onChange={handleChange}
                   placeholder="099 000 00 00"
                   className={`rounded-full border px-4 py-3 text-zinc-800 transition-all outline-none focus:ring-2 ${
                     errors.phone
@@ -155,25 +88,19 @@ export function Modal() {
                       : 'border-zinc-300 focus:border-[#ffca3e] focus:ring-[#ffca3e]/20'
                   }`}
                 />
-                {errors.phone && <span className="mx-4 mt-1 text-xs text-red-500">{errors.phone}</span>}
+                <FieldError message={errors.phone} className="mx-4 text-red-500" />
               </div>
 
-              {statusMessage && (
-                <p
-                  className={`text-center text-sm font-medium ${
-                    isError ? 'text-red-500' : 'text-green-600'
-                  }`}
-                >
-                  {statusMessage}
-                </p>
+              {sendError && (
+                <p className="text-center text-sm font-medium text-red-500">{sendError}</p>
               )}
 
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isSubmitting}
                 className="mt-2 w-full cursor-pointer rounded-full bg-[#ffca3e] py-3.5 font-bold text-[#1b1b1b] shadow-md transition-all hover:bg-[#eab332] disabled:opacity-50"
               >
-                {isLoading ? 'Надсилання...' : 'Надіслати'}
+                {isSubmitting ? 'Надсилання...' : 'Надіслати'}
               </button>
             </form>
           </motion.div>

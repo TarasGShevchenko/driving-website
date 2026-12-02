@@ -1,21 +1,9 @@
-import { SendFormErrorsType, SendFormType } from '@/types'
 import { isValidPhoneNumber } from 'libphonenumber-js'
-import { Dispatch, SetStateAction } from 'react'
+
+import { SendFormErrorsType, SendFormType } from '@/types'
 
 export const DEFAULT_FORM_DATA: SendFormType = { name: '', phone: '' }
-export const DEFAULT_FORM_ERRORS: SendFormErrorsType = { name: '', phone: '', system: '' }
-
-export const delayedClearForm = (clearForm: Dispatch<SetStateAction<SendFormType>>) =>
-  setTimeout(() => clearForm(DEFAULT_FORM_DATA), 15000)
-
-export const delayedClearError = (
-  resetError: Dispatch<SetStateAction<boolean>>,
-  clearMessage: Dispatch<SetStateAction<string | null>>
-) =>
-  setTimeout(() => {
-    resetError(false)
-    clearMessage(null)
-  }, 5000)
+export const DEFAULT_FORM_ERRORS: SendFormErrorsType = { name: '', phone: '' }
 
 export async function sendLeadToTelegram({ name, phone }: SendFormType) {
   const response = await fetch('/api/telegram', {
@@ -58,7 +46,7 @@ export const validateForm = (
     }
   }
 
-  const valid = !errors.name && !errors.phone && !errors.system
+  const valid = !errors.name && !errors.phone
 
   return { valid, errors }
 }
