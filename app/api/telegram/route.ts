@@ -3,6 +3,10 @@ import { NextRequest, NextResponse } from 'next/server'
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID
 
+// The message is sent with parse_mode HTML: unescaped <, > or & make Telegram reject it
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
@@ -14,8 +18,8 @@ export async function POST(req: NextRequest) {
 
     const message = `
       <b>Нова заявка!</b>
-      <b>Ім'я:</b> ${name}
-      <b>Телефон:</b> ${phone}
+      <b>Ім'я:</b> ${escapeHtml(String(name))}
+      <b>Телефон:</b> ${escapeHtml(String(phone))}
     `
 
     const telegramUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`

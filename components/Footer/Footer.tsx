@@ -1,78 +1,14 @@
 'use client'
 
-import { SubmitEvent, useState, ChangeEvent } from 'react'
 import Image from 'next/image'
 
-import {
-  DEFAULT_FORM_DATA,
-  DEFAULT_FORM_ERRORS,
-  delayedClearError,
-  delayedClearForm,
-  formatPhoneNumber,
-  sendLeadToTelegram,
-  validateForm,
-} from '@/utils'
-import { SendFormErrorsType, SendFormType } from '@/types'
+import { useLeadForm } from '@/utils/useLeadForm'
+import { FieldError, Reveal } from '@/components/common'
 
 export function Footer() {
   const year = new Date().getFullYear()
 
-  const [formData, setFormData] = useState<SendFormType>(DEFAULT_FORM_DATA)
-  const [errors, setErrors] = useState<SendFormErrorsType>(DEFAULT_FORM_ERRORS)
-  const [statusMessage, setStatusMessage] = useState<string | null>(null)
-  const [isError, setIsError] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-
-  const handlePhoneChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatPhoneNumber(e.target.value)
-    setFormData((prev) => ({ ...prev, phone: formatted }))
-
-    if (errors.phone) {
-      setErrors((prev) => ({ ...prev, phone: '' }))
-    }
-  }
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-
-    if (errors[name as keyof typeof errors]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }))
-    }
-  }
-
-  const sendForm = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setStatusMessage(null)
-
-    const validation = validateForm(formData.name, formData.phone)
-    if (!validation.valid) {
-      setIsError(true)
-      setErrors(validation.errors)
-      if (validation.errors.system) {
-        setStatusMessage(validation.errors.system)
-      }
-      return
-    }
-
-    setErrors(DEFAULT_FORM_ERRORS)
-    setIsLoading(true)
-
-    try {
-      await sendLeadToTelegram(formData)
-
-      setIsError(false)
-      setStatusMessage('Ваш запит відправлено успішно!')
-      setFormData(DEFAULT_FORM_DATA)
-    } catch (err: unknown) {
-      setIsError(true)
-      setStatusMessage(err instanceof Error ? err.message : 'Помилка! Спробуйте пізніше.')
-    } finally {
-      setIsLoading(false)
-      delayedClearError(setIsError, setStatusMessage)
-      delayedClearForm(setFormData)
-    }
-  }
+  const { formData, errors, sendError, isSubmitting, handleChange, handleSubmit } = useLeadForm()
 
   return (
     <footer className="mt-auto w-full">
@@ -80,68 +16,69 @@ export function Footer() {
         <Image src="/img/footer.webp" alt="" fill className="object-cover" priority={false} />
         <div className="absolute inset-0 bg-black/50" />
 
-        <div className="relative z-10 max-w-xl px-4 text-center md:text-left">
+        <Reveal className="relative z-10 max-w-xl px-4 text-center md:text-left">
           <h2 className="text-3xl leading-tight font-semibold text-white sm:text-4xl lg:text-5xl">
             Заповнюй форму і ми зв&apos;яжемось з тобою в найкоротші терміни!
           </h2>
-        </div>
+        </Reveal>
 
-        <form
-          onSubmit={sendForm}
-          className="relative z-10 flex flex-col items-center p-5 md:items-start"
-        >
-          <div className="mx-auto my-[10px] w-[300px] rounded-full border-[3px] bg-transparent text-[#ffca3e] sm:w-[400px] md:mx-[10px]">
-            <input
-              type="text"
-              name="name"
-              placeholder="Введіть Ваше ім'я"
-              value={formData.name}
-              onChange={handleChange}
-              className={`w-full bg-transparent px-5 py-2.5 text-center text-sm text-white placeholder-zinc-300 outline-none md:text-left`}
-            />
-          </div>
-          {errors.name && (
-            <span className="mx-4 mb-2 text-center text-xs font-medium text-red-400 md:text-left">
-              {errors.name}
-            </span>
-          )}
-
-          <div className="mx-auto my-[10px] w-[300px] rounded-full border-[3px] bg-transparent text-[#ffca3e] sm:w-[400px] md:mx-[10px]">
-            <input
-              type="tel"
-              name="phone"
-              placeholder="Введіть Ваш телефон (099 000 00 00)"
-              value={formData.phone}
-              onChange={handlePhoneChange}
-              className={`w-full bg-transparent px-5 py-2.5 text-center text-sm text-white placeholder-zinc-300 outline-none md:text-left`}
-            />
-          </div>
-          {errors.phone && (
-            <span className="mx-4 mb-2 text-center text-xs font-medium text-red-400 md:text-left">
-              {errors.phone}
-            </span>
-          )}
-
-          {statusMessage && (
-            <p
-              className={`my-2 text-center text-sm font-medium md:text-left ${
-                isError ? 'text-red-400' : 'text-green-400'
+        <Reveal delay={0.1} className="relative z-10">
+          <form onSubmit={handleSubmit} className="flex flex-col items-center p-5 md:items-start">
+            <div
+              className={`mx-auto my-[10px] w-[300px] rounded-full border-[3px] bg-transparent transition-colors sm:w-[400px] md:mx-[10px] ${
+                errors.name ? 'border-red-400' : 'border-[#ffca3e]'
               }`}
             >
-              {statusMessage}
-            </p>
-          )}
+              <input
+                type="text"
+                name="name"
+                placeholder="Введіть Ваше ім'я"
+                value={formData.name}
+                onChange={handleChange}
+                className={`w-full bg-transparent px-5 py-2.5 text-center text-sm text-white placeholder-zinc-300 outline-none md:text-left`}
+              />
+            </div>
+            <FieldError
+              message={errors.name}
+              className="mx-4 text-center text-red-400 md:text-left"
+            />
 
-          <div className="mx-auto my-[10px] md:mx-[10px]">
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="h-[45px] w-[200px] cursor-pointer rounded-full border-[3px] border-[#ffca3e] bg-transparent px-5 py-1 text-sm font-bold text-[#ffca3e] uppercase transition-all hover:bg-[#ffca3e] hover:text-[#1b1b1b] disabled:opacity-50"
+            <div
+              className={`mx-auto my-[10px] w-[300px] rounded-full border-[3px] bg-transparent transition-colors sm:w-[400px] md:mx-[10px] ${
+                errors.phone ? 'border-red-400' : 'border-[#ffca3e]'
+              }`}
             >
-              <span className="block">{isLoading ? 'Надсилання...' : 'Надіслати'}</span>
-            </button>
-          </div>
-        </form>
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Введіть Ваш телефон (099 000 00 00)"
+                value={formData.phone}
+                onChange={handleChange}
+                className={`w-full bg-transparent px-5 py-2.5 text-center text-sm text-white placeholder-zinc-300 outline-none md:text-left`}
+              />
+            </div>
+            <FieldError
+              message={errors.phone}
+              className="mx-4 text-center text-red-400 md:text-left"
+            />
+
+            {sendError && (
+              <p className="my-2 text-center text-sm font-medium text-red-400 md:text-left">
+                {sendError}
+              </p>
+            )}
+
+            <div className="mx-auto my-[10px] md:mx-[10px]">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="h-[45px] w-[200px] cursor-pointer rounded-full border-[3px] border-[#ffca3e] bg-transparent px-5 py-1 text-sm font-bold text-[#ffca3e] uppercase transition-all hover:bg-[#ffca3e] hover:text-[#1b1b1b] disabled:opacity-50"
+              >
+                <span className="block">{isSubmitting ? 'Надсилання...' : 'Надіслати'}</span>
+              </button>
+            </div>
+          </form>
+        </Reveal>
       </div>
 
       <iframe
