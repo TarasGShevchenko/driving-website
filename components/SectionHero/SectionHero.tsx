@@ -1,10 +1,10 @@
 'use client'
 
-import Link from 'next/link'
 import Image from 'next/image'
 
 import { useModal } from '@/context'
 import { routes } from '@/constants'
+import { Button } from '@/components/common'
 
 export function SectionHero() {
   const { openModal } = useModal()
@@ -35,20 +35,13 @@ export function SectionHero() {
         </div>
 
         <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
-          <Link
-            href={routes.price.href}
-            className="rounded-full border-2 border-[#ffca3e] px-8 py-3 text-base font-bold text-[#ffca3e] shadow-md transition-transform hover:scale-105 hover:bg-[#ffca3e] hover:text-[#1b1b1b]"
-          >
+          <Button href={routes.price.href} size="md" className="hover:scale-105">
             Подивитись ціни
-          </Link>
+          </Button>
 
-          <button
-            type="button"
-            onClick={openModal}
-            className="cursor-pointer rounded-full border-2 border-[#ffca3e] px-8 py-3 text-base font-bold text-[#ffca3e] shadow-md transition-transform hover:scale-105 hover:bg-[#ffca3e] hover:text-[#1b1b1b]"
-          >
+          <Button onClick={openModal} size="md" className="hover:scale-105">
             Замовити дзвінок
-          </button>
+          </Button>
         </div>
       </div>
     </section>
