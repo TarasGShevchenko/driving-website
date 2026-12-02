@@ -1,0 +1,68 @@
+'use client'
+
+import { ChangeEvent, SubmitEvent, useState } from 'react'
+import { useRouter } from 'next/navigation'
+
+import { THANK_YOU_PATH } from '@/constants'
+import {
+  DEFAULT_FORM_DATA,
+  DEFAULT_FORM_ERRORS,
+  formatPhoneNumber,
+  sendLeadToTelegram,
+  validateForm,
+} from '@/utils'
+
+// Shared state and submit flow of the modal and footer forms:
+// validate, send to Telegram, then go to the thank-you page.
+export function useLeadForm(onSuccess?: () => void) {
+  const router = useRouter()
+
+  const [formData, setFormData] = useState(DEFAULT_FORM_DATA)
+  const [errors, setErrors] = useState(DEFAULT_FORM_ERRORS)
+  const [sendError, setSendError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target
+    const key = name as keyof typeof formData
+
+    setFormData((prev) => ({
+      ...prev,
+      [key]: key === 'phone' ? formatPhoneNumber(value) : value,
+    }))
+
+    if (errors[key]) {
+      setErrors((prev) => ({ ...prev, [key]: '' }))
+    }
+  }
+
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setSendError('')
+
+    const validation = validateForm(formData.name, formData.phone)
+    setErrors(validation.errors)
+    if (!validation.valid) return
+
+    setIsSubmitting(true)
+
+    try {
+      await sendLeadToTelegram(formData)
+      onSuccess?.()
+      reset()
+      router.push(THANK_YOU_PATH)
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : 'Помилка! Спробуйте пізніше.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const reset = () => {
+    setFormData(DEFAULT_FORM_DATA)
+    setErrors(DEFAULT_FORM_ERRORS)
+    setSendError('')
+  }
+
+  return { formData, errors, sendError, isSubmitting, handleChange, handleSubmit, reset }
+}
