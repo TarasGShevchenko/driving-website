@@ -24,7 +24,7 @@ export function SectionHero() {
   }, [])
 
   return (
-    <section className="relative flex min-h-svh w-full flex-col bg-black pt-[120px] pb-12">
+    <section className="relative flex min-h-svh w-full flex-col bg-black pt-[120px] pb-20">
       <div className="absolute inset-0 z-0 overflow-hidden">
         <Image
           src={'/img/hero.webp'}
@@ -36,9 +36,9 @@ export function SectionHero() {
         <div className="absolute inset-0 z-10 bg-black/65" />
       </div>
 
-      <div className="relative z-20 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-14 px-4 text-center">
+      <div className="relative z-20 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-8 px-4 text-center sm:gap-14">
         <div>
-          <h1 className="mb-6 text-4xl font-semibold tracking-wide text-white sm:text-[46px]">
+          <h1 className="mb-4 text-4xl font-semibold tracking-wide text-white sm:mb-6 sm:text-[46px]">
             Автошкола DRIVING
           </h1>
 
