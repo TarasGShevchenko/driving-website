@@ -1,4 +1,4 @@
-import { isValidPhoneNumber } from 'libphonenumber-js'
+import { parsePhoneNumberFromString } from 'libphonenumber-js'
 
 import { SendFormErrorsType, SendFormType } from '@/types'
 
@@ -33,16 +33,14 @@ export const validateForm = (
     errors.name = "Введіть ваше ім'я"
   }
 
-  if (!phone.trim()) {
+  if (isPhoneEmpty(phone)) {
     errors.phone = 'Введіть номер телефону'
   } else {
-    try {
-      const isValidUA = isValidPhoneNumber(phone, 'UA')
-      if (!isValidUA) {
-        errors.phone = 'Введіть коректний український номер'
-      }
-    } catch {
-      errors.phone = 'Невірний формат номера'
+    // The 'UA' default only applies to numbers without "+": "+385 …" would pass as Croatian,
+    // so the parsed country has to be checked too
+    const parsed = parsePhoneNumberFromString(phone, 'UA')
+    if (!parsed || parsed.country !== 'UA' || !parsed.isValid()) {
+      errors.phone = 'Введіть коректний український номер'
     }
   }
 
@@ -51,23 +49,36 @@ export const validateForm = (
   return { valid, errors }
 }
 
+export const PHONE_PREFIX = '+380 '
+
+// Formats input as +380 XX XXX XX XX while typing. The +380 prefix is fixed and can't be erased:
+// typed or pasted 0501234567, 501234567 or +380501234567 all become +380 50 123 45 67.
 export const formatPhoneNumber = (value: string) => {
-  let phone = value.replace(/\D/g, '')
+  let national = value.replace(/\D/g, '')
 
-  if (phone.startsWith('0')) {
-    phone = '380' + phone.slice(1)
-  } else if (phone.length > 0 && !phone.startsWith('38')) {
-    phone = '38' + phone
-  }
+  // The prefix already in the field, or a pasted number with the code
+  if (national.startsWith('380')) national = national.slice(3)
+  // A digit of the prefix was erased (+38 50…): drop what's left of it
+  else if (value.startsWith('+')) national = national.slice(2)
+  // A full +380… number pasted after the prefix
+  if (national.startsWith('380') && national.length > 9) national = national.slice(3)
+  // Local format: 050… → 50…
+  if (national.startsWith('0')) national = national.slice(1)
+  national = national.slice(0, 9)
 
-  if (phone.length <= 3) return '+' + phone
-  if (phone.length <= 5) return `+${phone.slice(0, 3)} ${phone.slice(3)}`
-  if (phone.length <= 8) return `+${phone.slice(0, 3)} ${phone.slice(3, 5)} ${phone.slice(5)}`
-  if (phone.length <= 10)
-    return `+${phone.slice(0, 3)} ${phone.slice(3, 5)} ${phone.slice(5, 8)} ${phone.slice(8)}`
+  if (!national) return PHONE_PREFIX
 
-  return `+${phone.slice(0, 3)} ${phone.slice(3, 5)} ${phone.slice(5, 8)} ${phone.slice(8, 10)} ${phone.slice(10, 12)}`
+  const groups = [
+    national.slice(0, 2),
+    national.slice(2, 5),
+    national.slice(5, 7),
+    national.slice(7, 9),
+  ]
+  return ['+380', ...groups.filter(Boolean)].join(' ')
 }
+
+// True when nothing but the +380 prefix is in the field
+export const isPhoneEmpty = (phone: string) => phone.replace(/\D/g, '').replace(/^380/, '') === ''
 
 export const goToInstagram = () => {
   const instagramWebUrl = process.env.NEXT_PUBLIC_INSTAGRAM_URL
