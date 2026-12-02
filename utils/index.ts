@@ -54,13 +54,20 @@ export const PHONE_PREFIX = '+380 '
 // Formats input as +380 XX XXX XX XX while typing. The +380 prefix is fixed and can't be erased:
 // typed or pasted 0501234567, 501234567 or +380501234567 all become +380 50 123 45 67.
 export const formatPhoneNumber = (value: string) => {
-  let national = value.replace(/\D/g, '')
+  let national: string
 
-  // The prefix already in the field, or a pasted number with the code
-  if (national.startsWith('380')) national = national.slice(3)
-  // A digit of the prefix was erased (+38 50…): drop what's left of it
-  else if (value.startsWith('+')) national = national.slice(2)
-  // A full +380… number pasted after the prefix
+  if (value.includes('+380')) {
+    // Prefix intact; digits may also be typed before it if the caret landed there
+    national = value.replace('+380', '').replace(/\D/g, '')
+  } else {
+    national = value.replace(/\D/g, '')
+    // Typed or pasted with the code but without "+"
+    if (national.startsWith('380')) national = national.slice(3)
+    // A digit of the prefix was erased (+38 50…): drop what's left of it
+    else if (value.startsWith('+')) national = national.slice(2)
+  }
+
+  // A full number with the code pasted after the prefix
   if (national.startsWith('380') && national.length > 9) national = national.slice(3)
   // Local format: 050… → 50…
   if (national.startsWith('0')) national = national.slice(1)
