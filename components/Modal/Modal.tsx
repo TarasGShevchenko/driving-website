@@ -10,8 +10,16 @@ import { FieldError } from '@/components/common'
 export function Modal() {
   const { isOpen, closeModal } = useModal()
 
-  const { formData, errors, sendError, isSubmitting, handleChange, handleSubmit, reset } =
-    useLeadForm(closeModal)
+  const {
+    formData,
+    errors,
+    sendError,
+    isSubmitting,
+    handleChange,
+    phoneFocusHandlers,
+    handleSubmit,
+    reset,
+  } = useLeadForm(closeModal)
 
   const handleClose = () => {
     reset()
@@ -80,8 +88,9 @@ export function Modal() {
                   type="tel"
                   name="phone"
                   value={formData.phone}
+                  {...phoneFocusHandlers}
                   onChange={handleChange}
-                  placeholder="099 000 00 00"
+                  placeholder="+380 XX XXX XX XX"
                   className={`rounded-full border px-4 py-3 text-zinc-800 transition-all outline-none focus:ring-2 ${
                     errors.phone
                       ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
