@@ -43,7 +43,7 @@ export function Footer() {
                 placeholder="Введіть Ваше ім'я"
                 value={formData.name}
                 onChange={handleChange}
-                className={`w-full bg-transparent px-5 py-2.5 text-center text-sm text-white placeholder-zinc-300 outline-none md:text-left`}
+                className={`w-full bg-transparent px-5 py-2.5 text-center text-base text-white placeholder-zinc-300 outline-none md:text-left`}
               />
             </div>
             <FieldError
@@ -63,7 +63,7 @@ export function Footer() {
                 value={formData.phone}
                 {...phoneFocusHandlers}
                 onChange={handleChange}
-                className={`w-full bg-transparent px-5 py-2.5 text-center text-sm text-white placeholder-zinc-300 outline-none md:text-left`}
+                className={`w-full bg-transparent px-5 py-2.5 text-center text-base text-white placeholder-zinc-300 outline-none md:text-left`}
               />
             </div>
             <FieldError
