@@ -8,7 +8,15 @@ import { FieldError, Reveal } from '@/components/common'
 export function Footer() {
   const year = new Date().getFullYear()
 
-  const { formData, errors, sendError, isSubmitting, handleChange, handleSubmit } = useLeadForm()
+  const {
+    formData,
+    errors,
+    sendError,
+    isSubmitting,
+    handleChange,
+    phoneFocusHandlers,
+    handleSubmit,
+  } = useLeadForm()
 
   return (
     <footer className="mt-auto w-full">
@@ -51,8 +59,9 @@ export function Footer() {
               <input
                 type="tel"
                 name="phone"
-                placeholder="Введіть Ваш телефон (099 000 00 00)"
+                placeholder="+380 XX XXX XX XX"
                 value={formData.phone}
+                {...phoneFocusHandlers}
                 onChange={handleChange}
                 className={`w-full bg-transparent px-5 py-2.5 text-center text-sm text-white placeholder-zinc-300 outline-none md:text-left`}
               />

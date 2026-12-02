@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { THANK_YOU_PATH } from '@/constants'
 import {
   DEFAULT_FORM_DATA,
+  isPhoneEmpty,
+  PHONE_PREFIX,
   DEFAULT_FORM_ERRORS,
   formatPhoneNumber,
   sendLeadToTelegram,
@@ -36,6 +38,12 @@ export function useLeadForm(onSuccess?: () => void) {
     }
   }
 
+  // Show the +380 prefix as soon as the phone field is focused, and drop it if left empty
+  const phoneFocusHandlers = {
+    onFocus: () => setFormData((prev) => (prev.phone ? prev : { ...prev, phone: PHONE_PREFIX })),
+    onBlur: () => setFormData((prev) => (isPhoneEmpty(prev.phone) ? { ...prev, phone: '' } : prev)),
+  }
+
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setSendError('')
@@ -64,5 +72,14 @@ export function useLeadForm(onSuccess?: () => void) {
     setSendError('')
   }
 
-  return { formData, errors, sendError, isSubmitting, handleChange, handleSubmit, reset }
+  return {
+    formData,
+    errors,
+    sendError,
+    isSubmitting,
+    handleChange,
+    phoneFocusHandlers,
+    handleSubmit,
+    reset,
+  }
 }
