@@ -2,19 +2,14 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
-import {routes} from "@/constants";
+
+import { routes } from '@/constants'
+import { Reveal } from '@/components/common'
 
 export function SectionAbout() {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-16">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-        className="flex flex-col items-center justify-center gap-10 lg:flex-row"
-      >
+      <Reveal className="flex flex-col items-center justify-center gap-10 lg:flex-row">
         <div className="h-auto w-full max-w-md overflow-hidden rounded-2xl shadow-lg">
           <Image
             src={'/img/about.webp'}
@@ -35,7 +30,7 @@ export function SectionAbout() {
             Детальніше &rarr;
           </Link>
         </div>
-      </motion.div>
+      </Reveal>
     </section>
   )
 }
