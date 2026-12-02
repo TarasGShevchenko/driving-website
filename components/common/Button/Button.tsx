@@ -6,7 +6,7 @@ interface ButtonProps {
   href?: string
   onClick?: () => void
   variant?: 'outline' | 'filled'
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'lg'
   className?: string
 }
 
@@ -18,6 +18,7 @@ const variantClasses = {
 const sizeClasses = {
   sm: 'px-5 py-2 text-[13px]',
   md: 'px-8 py-3 text-base',
+  lg: 'min-w-[260px] px-10 py-5 text-lg',
 }
 
 /** Yellow pill button. Renders a Next <Link> when `href` is given, otherwise a <button>. */
