@@ -1,3 +1,5 @@
+export * from './seo'
+
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
 
 import { SendFormErrorsType, SendFormType } from '@/types'
