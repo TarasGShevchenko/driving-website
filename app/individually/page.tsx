@@ -1,4 +1,4 @@
-'use client'
+import type { Metadata } from 'next'
 
 import {
   Paragraph,
@@ -7,6 +7,14 @@ import {
   PageContainer,
   ParagraphWrapper,
 } from '@/components'
+import { getPageMetadata } from '@/utils'
+
+export const metadata: Metadata = getPageMetadata({
+  path: '/individually',
+  title: 'Індивідуальні заняття з водіння',
+  description:
+    'Індивідуальні уроки водіння з інструктором автошколи Driving на авто з механічною або автоматичною коробкою передач.',
+})
 
 export default function IndividuallyPage() {
   return (

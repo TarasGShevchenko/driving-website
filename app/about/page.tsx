@@ -1,4 +1,4 @@
-'use client'
+import type { Metadata } from 'next'
 
 import {
   SectionAdvantages,
@@ -7,6 +7,14 @@ import {
   PageContainer,
   ParagraphWrapper,
 } from '@/components'
+import { getPageMetadata } from '@/utils'
+
+export const metadata: Metadata = getPageMetadata({
+  path: '/about',
+  title: 'Про автошколу',
+  description:
+    'Автошкола Driving у Києві: досвідчені викладачі, індивідуальний підхід до кожного учня та підготовка до впевненого водіння.',
+})
 
 export default function AboutPage() {
   return (

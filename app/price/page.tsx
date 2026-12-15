@@ -1,4 +1,4 @@
-'use client'
+import type { Metadata } from 'next'
 
 import {
   SectionPrice,
@@ -7,6 +7,14 @@ import {
   PageContainer,
   ParagraphWrapper,
 } from '@/components'
+import { getPageMetadata } from '@/utils'
+
+export const metadata: Metadata = getPageMetadata({
+  path: '/price',
+  title: 'Вартість навчання',
+  description:
+    'Тарифи автошколи Driving у Києві: повний курс з теорією в Zoom, окремо теорія в класі або онлайн, практичні заняття з водіння від 900 грн/год.',
+})
 
 export default function PricePage() {
   return (
