@@ -11,3 +11,4 @@ export * from './CardIndividually'
 export * from './CardPrice'
 
 export * from './Modal'
+export * from './InstagramButton'
