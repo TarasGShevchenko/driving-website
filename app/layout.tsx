@@ -3,7 +3,7 @@ import { Inter } from 'next/font/google'
 
 import './globals.css'
 import { ModalProvider } from '@/context'
-import { Header, Footer, Modal } from '@/components'
+import { Header, Footer, Modal, GoogleTags } from '@/components'
 import { getStructuredData } from '@/utils'
 
 const inter = Inter({
@@ -77,6 +77,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <Modal />
           <Footer />
         </ModalProvider>
+        <GoogleTags />
       </body>
     </html>
   )

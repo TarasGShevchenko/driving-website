@@ -104,12 +104,22 @@ export function Modal() {
                 <p className="text-center text-sm font-medium text-red-500">{sendError}</p>
               )}
 
+              {/* GTM counts this form by Click Text containing "SUBMIT" (the old site's button text),
+                  and the footer form by "Надіслати", so this one says neither visibly. Keep the text
+                  directly in the button: a click on a wrapping element would report only its text. */}
               <button
                 type="submit"
                 disabled={isSubmitting}
+                aria-label={isSubmitting ? 'Надсилання...' : 'Відправити'}
                 className="mt-2 w-full cursor-pointer rounded-full bg-[#ffca3e] py-3.5 font-bold text-[#1b1b1b] shadow-md transition-all hover:bg-[#eab332] disabled:opacity-50"
               >
-                {isSubmitting ? 'Надсилання...' : 'Надіслати'}
+                {isSubmitting ? (
+                  'Надсилання...'
+                ) : (
+                  <>
+                    Відправити<span className="sr-only">SUBMIT</span>
+                  </>
+                )}
               </button>
             </form>
           </motion.div>
