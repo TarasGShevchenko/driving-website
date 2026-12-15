@@ -78,6 +78,7 @@ export function Footer() {
             )}
 
             <div className="mx-auto my-[10px] md:mx-[10px]">
+              {/* GTM counts this form by Click Text containing "Надіслати": keep the text */}
               <button
                 type="submit"
                 disabled={isSubmitting}

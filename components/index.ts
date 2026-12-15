@@ -12,3 +12,4 @@ export * from './CardPrice'
 
 export * from './Modal'
 export * from './InstagramButton'
+export * from './GoogleTags'
